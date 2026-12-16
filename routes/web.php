@@ -10,10 +10,22 @@ use App\Http\Controllers\ProfileController;
 
 Route::view('/', 'welcome')->name('home');
 
-// Dashboard setelah login
+// Arahkan setiap role ke dashboard yang sesuai.
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    return match (auth()->user()->role) {
+        'Admin' => redirect()->route('dashboard.admin'),
+        'Peminjam' => redirect()->route('dashboard.peminjam'),
+        default => abort(403),
+    };
 })->middleware('auth')->name('dashboard');
+
+Route::view('/admin/dashboard', 'dashboard')
+    ->middleware(['auth', 'role:Admin'])
+    ->name('dashboard.admin');
+
+Route::view('/peminjam/dashboard', 'dashboard')
+    ->middleware(['auth', 'role:Peminjam'])
+    ->name('dashboard.peminjam');
 
 // Profil pengguna
 Route::middleware('auth')->group(function () {
