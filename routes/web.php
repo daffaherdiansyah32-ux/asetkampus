@@ -1,0 +1,60 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AsetController;
+use App\Http\Controllers\KategoriAsetController;
+use App\Http\Controllers\LokasiController;
+use App\Http\Controllers\PeminjamanController;
+use App\Http\Controllers\PerawatanController;
+use App\Http\Controllers\ProfileController;
+
+Route::view('/', 'welcome')->name('home');
+
+// Dashboard setelah login
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware('auth')->name('dashboard');
+
+// Profil pengguna
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Menu khusus ADMIN
+Route::middleware(['auth', 'role:Admin'])->group(function () {
+    Route::resource('kategori', KategoriAsetController::class);
+    Route::resource('lokasi', LokasiController::class);
+    Route::resource('aset', AsetController::class);
+    Route::resource('perawatan', PerawatanController::class);
+
+    Route::patch('/peminjaman/{peminjaman}/setujui',
+        [PeminjamanController::class, 'setujui']
+    )->name('peminjaman.setujui');
+
+    Route::patch('/peminjaman/{peminjaman}/tolak',
+        [PeminjamanController::class, 'tolak']
+    )->name('peminjaman.tolak');
+});
+
+// Menu peminjaman untuk ADMIN dan PEMINJAM
+Route::middleware('auth')->group(function () {
+    Route::get('/peminjaman', [PeminjamanController::class, 'index'])
+        ->name('peminjaman.index');
+
+    Route::get('/peminjaman/create', [PeminjamanController::class, 'create'])
+        ->name('peminjaman.create');
+
+    Route::post('/peminjaman', [PeminjamanController::class, 'store'])
+        ->name('peminjaman.store');
+
+    Route::get('/peminjaman/{peminjaman}', [PeminjamanController::class, 'show'])
+        ->name('peminjaman.show');
+
+    Route::patch('/peminjaman/{peminjaman}/kembalikan',
+        [PeminjamanController::class, 'kembalikan']
+    )->name('peminjaman.kembalikan');
+});
+
+require __DIR__.'/auth.php';

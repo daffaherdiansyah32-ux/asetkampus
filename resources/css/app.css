@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .card {
+        @apply overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm;
+    }
+
+    .card-body {
+        @apply p-5;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center rounded-lg border border-transparent px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2;
+    }
+
+    .btn-sm {
+        @apply px-2 py-1 text-xs;
+    }
+
+    .btn-primary {
+        @apply bg-indigo-600 text-white hover:bg-indigo-700 focus:ring-indigo-500;
+    }
+
+    .btn-secondary {
+        @apply bg-slate-600 text-white hover:bg-slate-700 focus:ring-slate-500;
+    }
+
+    .btn-info {
+        @apply bg-cyan-600 text-white hover:bg-cyan-700 focus:ring-cyan-500;
+    }
+
+    .btn-warning {
+        @apply bg-amber-500 text-white hover:bg-amber-600 focus:ring-amber-500;
+    }
+
+    .btn-danger {
+        @apply bg-red-600 text-white hover:bg-red-700 focus:ring-red-500;
+    }
+
+    .form-control,
+    .form-select {
+        @apply block w-full rounded-md border-slate-300 text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500;
+    }
+
+    .form-label {
+        @apply mb-1 block text-sm font-medium text-slate-700;
+    }
+
+    .table {
+        @apply w-full border-collapse text-left text-sm;
+    }
+
+    .table-bordered th,
+    .table-bordered td {
+        @apply border border-slate-200 px-3 py-2;
+    }
+
+    .table-striped tbody tr:nth-child(even) {
+        @apply bg-slate-50;
+    }
+
+    .table-responsive {
+        @apply overflow-x-auto;
+    }
+
+    .img-thumbnail {
+        @apply rounded-lg border border-slate-200 p-1;
+    }
+
+    .d-flex {
+        @apply flex;
+    }
+
+    .justify-content-between {
+        @apply justify-between;
+    }
+
+    .align-items-center {
+        @apply items-center;
+    }
+
+    .d-inline {
+        @apply inline;
+    }
+
+    .text-danger {
+        @apply text-sm text-red-600;
+    }
+
+    .alert {
+        @apply rounded-lg border px-4 py-3;
+    }
+
+    .alert-danger {
+        @apply border-red-200 bg-red-50 text-red-800;
+    }
+}
