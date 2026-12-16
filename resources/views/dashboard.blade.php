@@ -63,16 +63,22 @@
 
                 <h3 class="text-lg font-bold mb-4">Menu Peminjam</h3>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                    <a href="{{ route('aset.index') }}"
+                       class="bg-blue-600 text-white p-6 rounded-lg">
+                        <h4 class="font-bold text-lg">Daftar Aset</h4>
+                        <p>Lihat aset dan detail kondisinya.</p>
+                    </a>
 
                     <a href="{{ route('peminjaman.create') }}"
-                       class="bg-blue-600 text-white p-6 rounded-lg">
+                       class="bg-green-600 text-white p-6 rounded-lg">
                         <h4 class="font-bold text-lg">Ajukan Peminjaman</h4>
                         <p>Buat pengajuan peminjaman aset.</p>
                     </a>
 
                     <a href="{{ route('peminjaman.index') }}"
-                       class="bg-green-600 text-white p-6 rounded-lg">
+                       class="bg-purple-600 text-white p-6 rounded-lg">
                         <h4 class="font-bold text-lg">Riwayat Peminjaman</h4>
                         <p>Lihat status pengajuan peminjaman.</p>
                     </a>

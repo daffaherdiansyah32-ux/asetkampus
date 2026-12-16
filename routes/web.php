@@ -28,7 +28,7 @@ Route::view('/peminjam/dashboard', 'dashboard')
     ->name('dashboard.peminjam');
 
 // Profil pengguna
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:Admin,Peminjam'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -38,7 +38,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::resource('kategori', KategoriAsetController::class);
     Route::resource('lokasi', LokasiController::class);
-    Route::resource('aset', AsetController::class);
+    Route::resource('aset', AsetController::class)->except(['index', 'show']);
     Route::resource('perawatan', PerawatanController::class);
 
     Route::patch('/peminjaman/{peminjaman}/setujui',
@@ -50,8 +50,12 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     )->name('peminjaman.tolak');
 });
 
+Route::resource('aset', AsetController::class)
+    ->only(['index', 'show'])
+    ->middleware(['auth', 'role:Admin,Peminjam']);
+
 // Menu peminjaman untuk ADMIN dan PEMINJAM
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:Admin,Peminjam'])->group(function () {
     Route::get('/peminjaman', [PeminjamanController::class, 'index'])
         ->name('peminjaman.index');
 

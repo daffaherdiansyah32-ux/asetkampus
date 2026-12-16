@@ -50,7 +50,9 @@
         </table>
 
         <a href="{{ route('aset.index') }}" class="btn btn-secondary">Kembali</a>
-        <a href="{{ route('aset.edit', $aset->id) }}" class="btn btn-warning">Edit</a>
+        @if (auth()->user()->isAdmin())
+            <a href="{{ route('aset.edit', $aset->id) }}" class="btn btn-warning">Edit</a>
+        @endif
 
     </div>
 </div>

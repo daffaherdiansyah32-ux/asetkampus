@@ -63,7 +63,7 @@ class AsetController extends Controller
     // Menampilkan detail aset
     public function show(Aset $aset)
     {
-        $aset->load(['kategori', 'lokasi', 'peminjaman', 'perawatan']);
+        $aset->load(['kategori', 'lokasi']);
 
         return view('aset.show', compact('aset'));
     }

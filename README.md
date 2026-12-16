@@ -5,9 +5,12 @@ Aplikasi inventaris, peminjaman, dan perawatan aset kampus berbasis Laravel 12 d
 - Diagram entitas-relasi: [docs/erd_asetkampus.md](docs/erd_asetkampus.md)
 - Migration domain mencakup kategori aset, lokasi, aset, peminjaman, dan perawatan.
 - Role akun: `Admin` dan `Peminjam`; akun baru otomatis menjadi `Peminjam`.
+- Admin mengelola data aset, kategori, lokasi, peminjaman, dan perawatan. Peminjam hanya dapat melihat daftar/detail aset serta mengajukan dan melihat peminjamannya sendiri.
+- Dashboard dan route dilindungi middleware `role`; route admin yang diakses Peminjam menghasilkan HTTP 403.
 - Salin `.env.example` ke `.env`, atur kredensial database dan `ADMIN_EMAIL`/`ADMIN_PASSWORD`, lalu jalankan `php artisan migrate`.
 - Jalankan `php artisan db:seed` untuk menambahkan aset demo dan `php artisan db:seed --class=AdminSeeder` untuk membuat akun admin dari kredensial lokal.
 - Jalankan `npm install` dan `npm run build` untuk membangun aset frontend.
+- Jalankan `php artisan test` untuk menjalankan pengujian aplikasi.
 
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 

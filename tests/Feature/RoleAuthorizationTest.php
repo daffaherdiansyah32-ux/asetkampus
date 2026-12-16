@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Aset;
+use App\Models\KategoriAset;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -38,12 +40,37 @@ class RoleAuthorizationTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_peminjam_cannot_access_admin_inventory_routes(): void
+    public function test_peminjam_can_view_assets_but_cannot_manage_them(): void
     {
+        $kategori = KategoriAset::create(['nama' => 'Elektronik']);
+        $aset = Aset::create([
+            'kode_aset' => 'AST-READ-01',
+            'nama_aset' => 'Laptop untuk dipinjam',
+            'kategori_aset_id' => $kategori->id,
+            'kondisi' => 'baik',
+            'status' => 'tersedia',
+        ]);
         $peminjam = User::factory()->create(['role' => 'Peminjam']);
 
         $this->actingAs($peminjam)
             ->get(route('aset.index'))
-            ->assertForbidden();
+            ->assertOk()
+            ->assertSee('Laptop untuk dipinjam')
+            ->assertDontSee('Tambah Aset')
+            ->assertDontSee('Hapus');
+
+        $this->get(route('aset.show', $aset))
+            ->assertOk()
+            ->assertSee('Laptop untuk dipinjam')
+            ->assertDontSee('Edit');
+
+        $this->get(route('aset.create'))->assertForbidden();
+        $this->get(route('aset.edit', $aset))->assertForbidden();
+    }
+
+    public function test_guest_is_redirected_to_login_for_role_protected_routes(): void
+    {
+        $this->get(route('aset.index'))
+            ->assertRedirect(route('login'));
     }
 }

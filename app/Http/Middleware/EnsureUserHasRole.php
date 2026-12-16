@@ -8,15 +8,15 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserHasRole
 {
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login');
         }
 
-        if ($user->role !== $role) {
+        if (! in_array($user->role, $roles, true)) {
             abort(403, 'Anda tidak memiliki hak akses.');
         }
 
