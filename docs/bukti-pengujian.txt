@@ -1,0 +1,17 @@
+BUKTI PENGUJIAN OTOMATIS - ASETKAMPUS
+Tanggal: 2026-12-18 00:08 WIB
+Perintah: php artisan test
+Database tes: SQLite in-memory (phpunit.xml memaksa DB_CONNECTION=sqlite dan DB_DATABASE=:memory:)
+
+HASIL
+58 tes lulus
+285 assertions
+Durasi yang dilaporkan PHPUnit: 19.97 detik
+
+CAKUPAN TERVALIDASI
+- Login, logout, registrasi, redirect dashboard, dan pembatasan role.
+- Guest ditolak dari halaman terlindungi; Peminjam mendapat HTTP 403 untuk akses admin.
+- CRUD aset/kategori dan validasi upload foto.
+- Aset rusak atau sedang dipinjam tidak dapat diajukan kembali; persetujuan/pengembalian dan riwayat perawatan.
+- API token, CRUD/daftar aset, isolasi riwayat, validasi, role, rate limit, dan dashboard.
+- Koneksi test diverifikasi menggunakan SQLite in-memory agar tidak menyentuh database aplikasi.
