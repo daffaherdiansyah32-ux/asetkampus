@@ -2,16 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\KategoriAsetFormRequest;
 use App\Models\KategoriAset;
 use Illuminate\Http\Request;
 
 class KategoriAsetController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $kategori = KategoriAset::latest()->paginate(10);
+        $validated = $request->validate(
+            ['search' => ['nullable', 'string', 'max:100']],
+            [
+                'search.string' => 'Kata pencarian harus berupa teks.',
+                'search.max' => 'Kata pencarian maksimal 100 karakter.',
+            ]
+        );
+        $search = trim($validated['search'] ?? '');
 
-        return view('kategori.index', compact('kategori'));
+        $kategori = KategoriAset::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where('nama', 'like', '%'.$search.'%')
+                    ->orWhere('deskripsi', 'like', '%'.$search.'%');
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('kategori.index', compact('kategori', 'search'));
     }
 
     public function create()
@@ -19,17 +36,22 @@ class KategoriAsetController extends Controller
         return view('kategori.create');
     }
 
-    public function store(Request $request)
+    public function store(KategoriAsetFormRequest $request)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|max:100|unique:kategori_aset,nama',
-            'deskripsi' => 'nullable|string',
-        ]);
-
-        KategoriAset::create($validated);
+        KategoriAset::create($request->validated());
 
         return redirect()->route('kategori.index')
             ->with('success', 'Kategori berhasil ditambahkan.');
+    }
+
+    public function show(KategoriAset $kategori)
+    {
+        $aset = $kategori->aset()
+            ->with('lokasi')
+            ->latest()
+            ->paginate(10);
+
+        return view('kategori.show', compact('kategori', 'aset'));
     }
 
     public function edit(KategoriAset $kategori)
@@ -37,14 +59,9 @@ class KategoriAsetController extends Controller
         return view('kategori.edit', compact('kategori'));
     }
 
-    public function update(Request $request, KategoriAset $kategori)
+    public function update(KategoriAsetFormRequest $request, KategoriAset $kategori)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|max:100|unique:kategori_aset,nama,' . $kategori->id,
-            'deskripsi' => 'nullable|string',
-        ]);
-
-        $kategori->update($validated);
+        $kategori->update($request->validated());
 
         return redirect()->route('kategori.index')
             ->with('success', 'Kategori berhasil diperbarui.');

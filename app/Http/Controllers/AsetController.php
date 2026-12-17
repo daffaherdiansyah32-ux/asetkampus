@@ -2,24 +2,48 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AsetFormRequest;
 use App\Models\Aset;
 use App\Models\KategoriAset;
 use App\Models\Lokasi;
-use App\Models\Perawatan;
+use App\Services\AsetService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class AsetController extends Controller
 {
     // Menampilkan seluruh aset
-    public function index()
+    public function index(Request $request)
     {
-        $aset = Aset::with(['kategori', 'lokasi'])
-            ->latest()
-            ->paginate(10);
+        $validated = $request->validate(
+            ['search' => ['nullable', 'string', 'max:100']],
+            [
+                'search.string' => 'Kata pencarian harus berupa teks.',
+                'search.max' => 'Kata pencarian maksimal 100 karakter.',
+            ]
+        );
+        $search = trim($validated['search'] ?? '');
 
-        return view('aset.index', compact('aset'));
+        $query = Aset::with(['kategori', 'lokasi'])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('kode_aset', 'like', '%'.$search.'%')
+                        ->orWhere('nama_aset', 'like', '%'.$search.'%')
+                        ->orWhere('merk', 'like', '%'.$search.'%')
+                        ->orWhereHas('kategori', function ($query) use ($search) {
+                            $query->where('nama', 'like', '%'.$search.'%');
+                        })
+                        ->orWhereHas('lokasi', function ($query) use ($search) {
+                            $query->where('nama_lokasi', 'like', '%'.$search.'%');
+                        });
+                });
+            });
+
+        $aset = $query
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('aset.index', compact('aset', 'search'));
     }
 
     // Menampilkan form tambah aset
@@ -32,29 +56,13 @@ class AsetController extends Controller
     }
 
     // Menyimpan aset baru
-    public function store(Request $request)
+    public function store(AsetFormRequest $request, AsetService $asetService)
     {
-        $validated = $request->validate([
-            'kode_aset' => 'required|string|max:50|unique:aset,kode_aset',
-            'nama_aset' => 'required|string|max:150',
-            'kategori_aset_id' => 'required|exists:kategori_aset,id',
-            'lokasi_id' => 'nullable|exists:lokasi,id',
-            'merk' => 'nullable|string|max:100',
-            'deskripsi' => 'nullable|string',
-            'kondisi' => 'required|in:baik,rusak,perlu_perawatan',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-        ]);
-
-        $validated['status'] = Aset::statusFromCondition($validated['kondisi']);
-
-        if ($request->hasFile('foto')) {
-            $validated['foto_path'] = $request->file('foto')
-                ->store('foto-aset', 'public');
-        }
-
+        $validated = $request->validated();
+        $foto = $validated['foto'] ?? null;
         unset($validated['foto']);
 
-        Aset::create($validated);
+        $asetService->store($validated, $foto);
 
         return redirect()->route('aset.index')
             ->with('success', 'Aset berhasil ditambahkan.');
@@ -78,68 +86,12 @@ class AsetController extends Controller
     }
 
     // Memperbarui data aset
-    public function update(Request $request, Aset $aset)
+    public function update(AsetFormRequest $request, Aset $aset, AsetService $asetService)
     {
-        $validated = $request->validate([
-            'kode_aset' => 'required|string|max:50|unique:aset,kode_aset,' . $aset->id,
-            'nama_aset' => 'required|string|max:150',
-            'kategori_aset_id' => 'required|exists:kategori_aset,id',
-            'lokasi_id' => 'nullable|exists:lokasi,id',
-            'merk' => 'nullable|string|max:100',
-            'deskripsi' => 'nullable|string',
-            'kondisi' => 'required|in:baik,rusak,perlu_perawatan',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-        ]);
-
-        $updated = DB::transaction(function () use (
-            $request,
-            $aset,
-            &$validated
-        ) {
-            $aset = Aset::whereKey($aset->id)->lockForUpdate()->firstOrFail();
-            $sedangDipinjam = $aset->peminjaman()
-                ->whereIn('status', ['disetujui', 'dipinjam'])
-                ->exists();
-
-            if ($sedangDipinjam && $validated['kondisi'] !== $aset->kondisi) {
-                return false;
-            }
-
-            $kondisiLama = $aset->kondisi;
-            $kondisiBaru = $validated['kondisi'];
-            $validated['status'] = $sedangDipinjam
-                ? 'dipinjam'
-                : Aset::statusFromCondition($kondisiBaru);
-
-            if ($request->hasFile('foto')) {
-                if ($aset->foto_path) {
-                    Storage::disk('public')->delete($aset->foto_path);
-                }
-
-                $validated['foto_path'] = $request->file('foto')
-                    ->store('foto-aset', 'public');
-            }
-
-            unset($validated['foto']);
-
-            $aset->update($validated);
-
-            // Mencatat perubahan kondisi ke riwayat perawatan
-            if ($kondisiLama !== $kondisiBaru) {
-                Perawatan::create([
-                    'aset_id' => $aset->id,
-                    'user_id' => auth()->id(),
-                    'jenis' => 'perubahan_kondisi',
-                    'kondisi_sebelum' => $kondisiLama,
-                    'kondisi_sesudah' => $kondisiBaru,
-                    'tanggal' => now()->toDateString(),
-                    'deskripsi' => 'Perubahan kondisi aset melalui pengelolaan inventaris.',
-                    'biaya' => 0,
-                ]);
-            }
-
-            return true;
-        });
+        $validated = $request->validated();
+        $foto = $validated['foto'] ?? null;
+        unset($validated['foto']);
+        $updated = $asetService->update($aset, $validated, $foto);
 
         if (! $updated) {
             return back()->withInput()->with(
@@ -153,20 +105,14 @@ class AsetController extends Controller
     }
 
     // Menghapus aset
-    public function destroy(Aset $aset)
+    public function destroy(Aset $aset, AsetService $asetService)
     {
-        if ($aset->peminjaman()->exists() || $aset->perawatan()->exists()) {
+        if (! $asetService->destroy($aset)) {
             return back()->with(
                 'error',
                 'Aset tidak dapat dihapus karena memiliki riwayat peminjaman atau perawatan.'
             );
         }
-
-        if ($aset->foto_path) {
-            Storage::disk('public')->delete($aset->foto_path);
-        }
-
-        $aset->delete();
 
         return redirect()->route('aset.index')
             ->with('success', 'Aset berhasil dihapus.');

@@ -3,58 +3,62 @@
 @section('title', 'Detail Aset')
 
 @section('content')
-
-<h2 class="mb-4">Detail Aset</h2>
-
-<div class="card shadow-sm">
-    <div class="card-body">
-
-        @if($aset->foto_path)
-            <img src="{{ asset('storage/' . $aset->foto_path) }}"
-                 alt="Foto aset" class="img-thumbnail mb-3" width="200">
-        @endif
-
-        <table class="table table-bordered">
-            <tr>
-                <th>Kode Aset</th>
-                <td>{{ $aset->kode_aset }}</td>
-            </tr>
-            <tr>
-                <th>Nama Aset</th>
-                <td>{{ $aset->nama_aset }}</td>
-            </tr>
-            <tr>
-                <th>Kategori</th>
-                <td>{{ $aset->kategori->nama }}</td>
-            </tr>
-            <tr>
-                <th>Lokasi</th>
-                <td>{{ $aset->lokasi->nama_lokasi ?? '-' }}</td>
-            </tr>
-            <tr>
-                <th>Merk</th>
-                <td>{{ $aset->merk ?? '-' }}</td>
-            </tr>
-            <tr>
-                <th>Deskripsi</th>
-                <td>{{ $aset->deskripsi ?? '-' }}</td>
-            </tr>
-            <tr>
-                <th>Kondisi</th>
-                <td>{{ ucfirst(str_replace('_', ' ', $aset->kondisi)) }}</td>
-            </tr>
-            <tr>
-                <th>Status</th>
-                <td>{{ ucfirst($aset->status) }}</td>
-            </tr>
-        </table>
-
-        <a href="{{ route('aset.index') }}" class="btn btn-secondary">Kembali</a>
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <p class="text-sm text-slate-500">{{ $aset->kode_aset }}</p>
+            <h1 class="text-2xl font-bold text-slate-900">{{ $aset->nama_aset }}</h1>
+        </div>
         @if (auth()->user()->isAdmin())
-            <a href="{{ route('aset.edit', $aset->id) }}" class="btn btn-warning">Edit</a>
+            <a href="{{ route('aset.edit', $aset) }}" class="btn btn-warning">Edit Aset</a>
         @endif
-
     </div>
-</div>
 
+    <section class="card">
+        <div class="card-body grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]">
+            <div>
+                @if ($aset->foto_path)
+                    <img src="{{ asset('storage/'.$aset->foto_path) }}" alt="Foto {{ $aset->nama_aset }}"
+                         class="aspect-square w-full rounded-xl object-cover">
+                @else
+                    <div class="flex aspect-square items-center justify-center rounded-xl bg-slate-100 text-sm text-slate-500">
+                        Foto belum tersedia
+                    </div>
+                @endif
+            </div>
+
+            <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                <div>
+                    <dt class="text-sm text-slate-500">Kategori</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ $aset->kategori?->nama ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm text-slate-500">Lokasi</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ $aset->lokasi?->nama_lokasi ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm text-slate-500">Merk</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ $aset->merk ?: '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm text-slate-500">Kondisi</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ ucfirst(str_replace('_', ' ', $aset->kondisi)) }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm text-slate-500">Status</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ ucfirst($aset->status) }}</dd>
+                </div>
+                <div class="sm:col-span-2">
+                    <dt class="text-sm text-slate-500">Deskripsi</dt>
+                    <dd class="mt-1 whitespace-pre-line text-slate-900">{{ $aset->deskripsi ?: '-' }}</dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+        <a href="{{ route('aset.index') }}" class="btn btn-secondary">Kembali ke Daftar</a>
+        @if (auth()->user()->isPeminjam() && $aset->status === 'tersedia' && $aset->kondisi === 'baik')
+            <a href="{{ route('peminjaman.create', ['aset_id' => $aset->id]) }}" class="btn btn-primary">Ajukan Peminjaman</a>
+        @endif
+    </div>
 @endsection

@@ -24,21 +24,17 @@
                         {{ $header }}
                     </div>
                 </header>
+            @elseif (View::hasSection('header'))
+                <header class="bg-white shadow">
+                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                        @yield('header')
+                    </div>
+                </header>
             @endisset
 
             <main class="py-6">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    @if (session('success'))
-                        <div role="status" class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
-                    @if (session('error'))
-                        <div role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">
-                            {{ session('error') }}
-                        </div>
-                    @endif
+                    @include('partials.flash')
 
                     @if (View::hasSection('content'))
                         @yield('content')
@@ -48,5 +44,6 @@
                 </div>
             </main>
         </div>
+        @yield('scripts')
     </body>
 </html>

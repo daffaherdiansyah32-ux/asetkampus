@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+[x-cloak] {
+    display: none !important;
+}
+
 @layer components {
     .card {
         @apply overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm;
