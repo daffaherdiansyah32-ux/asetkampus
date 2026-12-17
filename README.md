@@ -36,7 +36,7 @@ Aplikasi Laravel untuk mengelola inventaris aset kampus, permintaan peminjaman, 
 | Lihat riwayat peminjaman sendiri | Ya | Ya |
 | Ajukan peminjaman | Tidak | Ya |
 | Setujui/tolak peminjaman | Ya | Tidak |
-| Catat pengembalian dan kelola perawatan | Ya | Tidak |
+| Catat pengembalian (web: admin/pemilik; API: admin) dan kelola perawatan | Ya | Pengembalian miliknya melalui web |
 
 Pengguna baru selalu mendapatkan role `Peminjam`; form registrasi tidak menerima perubahan role.
 
@@ -96,6 +96,10 @@ php artisan serve
 ```
 
 Jangan gunakan contoh kredensial di atas sebagai kata sandi produksi. Seeder admin membaca `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dari `.env`; kredensial tidak disimpan dalam repository. `DatabaseSeeder` mengisi data demo aset/kategori/lokasi. Registrasi web dapat digunakan untuk membuat akun peminjam.
+
+## Akun pengujian
+
+Feature tests membuat Admin dan Peminjam sementara melalui model factory, lalu menghapus data tes melalui transaksi/database SQLite in-memory. Tidak ada akun tetap atau kata sandi uji yang disimpan di repository. Untuk uji manual lokal, buat Admin melalui `ADMIN_EMAIL`/`ADMIN_PASSWORD` pada `.env` dan jalankan `php artisan db:seed --class=AdminSeeder`; Peminjam dapat dibuat melalui halaman registrasi.
 
 ## Pengujian
 
