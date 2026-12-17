@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Aset;
 use App\Models\KategoriAset;
+use App\Models\Lokasi;
 use App\Models\User;
+use Database\Seeders\KategoriLokasiSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -13,6 +15,32 @@ use Tests\TestCase;
 class AssetCrudTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_asset_create_and_edit_forms_offer_seeded_category_and_location_choices(): void
+    {
+        $this->seed(KategoriLokasiSeeder::class);
+        $admin = User::factory()->create(['role' => 'Admin']);
+        $kategori = KategoriAset::where('nama', 'Elektronik')->firstOrFail();
+        $lokasi = Lokasi::where('kode_lokasi', 'LOK-GED-A-101')->firstOrFail();
+        $aset = Aset::create([
+            'kode_aset' => 'AST-CHOICES-01',
+            'nama_aset' => 'Laptop Pilihan',
+            'kategori_aset_id' => $kategori->id,
+            'lokasi_id' => $lokasi->id,
+            'kondisi' => 'baik',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('aset.create'))
+            ->assertOk()
+            ->assertSee('Elektronik')
+            ->assertSee('Ruang Kelas 101');
+
+        $this->get(route('aset.edit', $aset))
+            ->assertOk()
+            ->assertSee('Elektronik')
+            ->assertSee('Ruang Kelas 101');
+    }
 
     public function test_admin_can_create_update_search_and_delete_asset_with_photos(): void
     {

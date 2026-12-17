@@ -24,6 +24,7 @@ Aplikasi Laravel untuk mengelola inventaris aset kampus, permintaan peminjaman, 
 - Persetujuan/penolakan admin, pencatatan pengembalian, dan riwayat perubahan kondisi pada perawatan.
 - Dashboard responsif dengan ringkasan yang diambil langsung dari API.
 - REST API `/api/v1` dengan token Bearer, role authorization, validasi, dan format JSON konsisten.
+- Form aset menyediakan pilihan kategori dan lokasi awal yang dibuat oleh `KategoriLokasiSeeder`.
 
 ## Hak akses
 
@@ -109,7 +110,7 @@ Konfigurasi PHPUnit menggunakan SQLite in-memory (`DB_CONNECTION=sqlite`, `DB_DA
 php artisan test
 ```
 
-Hasil terakhir: **58 tes lulus, 285 assertions**. Cakupan termasuk autentikasi, akses role, CRUD dan upload, aturan bisnis peminjaman/pengembalian, API/token, throttling, serta verifikasi isolasi database. Ringkasan/bukti hasil ada di [docs/bukti-pengujian.txt](docs/bukti-pengujian.txt).
+Hasil terakhir: **59 tes lulus, 291 assertions**. Cakupan termasuk autentikasi, akses role, CRUD dan upload, aturan bisnis peminjaman/pengembalian, API/token, throttling, serta verifikasi isolasi database. Ringkasan/bukti hasil ada di [docs/bukti-pengujian.txt](docs/bukti-pengujian.txt).
 
 ## REST API v1
 

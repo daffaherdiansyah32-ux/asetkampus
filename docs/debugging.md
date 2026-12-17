@@ -40,11 +40,11 @@ Pemeriksaan menggunakan log lokal `storage/logs/laravel.log`, pengujian fitur, p
 - **Penyebab:** koneksi testing tidak ditentukan secara aktif di `phpunit.xml`.
 - **File terkait:** `phpunit.xml`, `tests/Feature/TestingDatabaseIsolationTest.php`.
 - **Solusi:** tetapkan `DB_CONNECTION=sqlite` dan `DB_DATABASE=:memory:` dengan `force="true"` pada konfigurasi PHPUnit agar variable environment host tidak dapat mengganti koneksi tes.
-- **Hasil:** tes verifikasi memastikan koneksi test SQLite in-memory. Seluruh 58 tes lulus di database terisolasi; database lokal/produksi tidak dipakai oleh suite.
+- **Hasil:** tes verifikasi memastikan koneksi test SQLite in-memory. Seluruh 59 tes lulus di database terisolasi; database lokal/produksi tidak dipakai oleh suite.
 
 ## Pemeriksaan tambahan
 
 - **Route dan middleware:** tes mencakup guest diarahkan ke login, peminjam mendapat 403 untuk dashboard admin, dan borrower hanya melihat peminjaman sendiri.
 - **Validasi/API:** tes mencakup 401, 403, 404, 422, token logout, dan throttle login.
 - **Query/N+1:** halaman perawatan menggunakan `with(['aset', 'petugas'])`; query daftar aset dan peminjaman juga eager-load relasi yang dirender. Tidak ada N+1 baru yang terindikasi dari pemeriksaan query tersebut.
-- **Cache:** `php artisan route:cache` berhasil. Tes aplikasi penuh: 58 passed, 285 assertions.
+- **Cache:** `php artisan route:cache` berhasil. Tes aplikasi penuh: 59 passed, 291 assertions.
