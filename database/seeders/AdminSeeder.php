@@ -18,13 +18,15 @@ class AdminSeeder extends Seeder
             throw new RuntimeException('Set ADMIN_EMAIL and ADMIN_PASSWORD in .env before seeding the administrator.');
         }
 
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => $email],
             [
                 'name' => env('ADMIN_NAME', 'Administrator'),
                 'password' => Hash::make($password),
-                'role' => 'Admin',
             ]
         );
+
+        $admin->role = 'Admin';
+        $admin->save();
     }
 }

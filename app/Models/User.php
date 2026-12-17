@@ -6,16 +6,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
         'name',
         'email',
         'password',
-        'role',
     ];
 
     protected $hidden = [
@@ -52,12 +52,12 @@ class User extends Authenticatable
     // Memeriksa apakah pengguna adalah admin
     public function isAdmin(): bool
     {
-        return $this->role === 'Admin';
+        return strtolower($this->role ?? '') === 'admin';
     }
 
     // Memeriksa apakah pengguna adalah peminjam
     public function isPeminjam(): bool
     {
-        return $this->role === 'Peminjam';
+        return strtolower($this->role ?? '') === 'peminjam';
     }
 }
