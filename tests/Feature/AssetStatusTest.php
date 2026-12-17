@@ -27,6 +27,11 @@ class AssetStatusTest extends TestCase
             ->assertOk()
             ->assertSee('Tambah Data Aset')
             ->assertSee('form-control');
+
+        $this->actingAs($admin)
+            ->get(route('perawatan.index'))
+            ->assertOk()
+            ->assertSee('Riwayat Perawatan Aset');
     }
 
     public function test_asset_status_is_derived_from_its_condition_when_created(): void

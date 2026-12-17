@@ -72,5 +72,29 @@ class RoleAuthorizationTest extends TestCase
     {
         $this->get(route('aset.index'))
             ->assertRedirect(route('login'));
+
+        $this->get(route('peminjaman.index'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_dashboard_navigation_and_loan_form_follow_the_user_role(): void
+    {
+        $admin = User::factory()->create(['role' => 'Admin']);
+        $peminjam = User::factory()->create(['role' => 'Peminjam']);
+
+        $this->actingAs($admin)
+            ->get(route('dashboard.admin'))
+            ->assertOk()
+            ->assertSee('Kategori aset');
+
+        $this->actingAs($peminjam)
+            ->get(route('dashboard.peminjam'))
+            ->assertOk()
+            ->assertSee('Ajukan peminjaman')
+            ->assertDontSee('Kategori aset');
+
+        $this->actingAs($admin)
+            ->get(route('peminjaman.create'))
+            ->assertForbidden();
     }
 }

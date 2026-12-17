@@ -33,6 +33,9 @@
                 <label class="form-label">Deskripsi</label>
                 <textarea name="deskripsi" class="form-control"
                           rows="3">{{ old('deskripsi', $perawatan->deskripsi) }}</textarea>
+                @error('deskripsi')
+                    <div class="text-danger">{{ $message }}</div>
+                @enderror
             </div>
 
             <div class="mb-3">

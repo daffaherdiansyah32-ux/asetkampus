@@ -47,4 +47,71 @@ class PeminjamanWorkflowTest extends TestCase
             'status' => 'disetujui',
         ]);
     }
+
+    public function test_admin_can_reject_a_pending_loan_without_changing_asset_availability(): void
+    {
+        $admin = User::factory()->create(['role' => 'Admin']);
+        $peminjam = User::factory()->create(['role' => 'Peminjam']);
+        $kategori = KategoriAset::create(['nama' => 'Elektronik']);
+        $aset = Aset::create([
+            'kode_aset' => 'AST-REJECT-01',
+            'nama_aset' => 'Kamera',
+            'kategori_aset_id' => $kategori->id,
+            'kondisi' => 'baik',
+            'status' => 'tersedia',
+        ]);
+        $peminjaman = Peminjaman::create([
+            'aset_id' => $aset->id,
+            'peminjam_id' => $peminjam->id,
+            'tanggal_pinjam' => now()->toDateString(),
+            'tanggal_rencana_kembali' => now()->addDay()->toDateString(),
+            'status' => 'menunggu',
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('peminjaman.tolak', $peminjaman), [
+                'catatan_admin' => 'Jadwal aset tidak tersedia.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('peminjaman', [
+            'id' => $peminjaman->id,
+            'status' => 'ditolak',
+            'catatan_admin' => 'Jadwal aset tidak tersedia.',
+            'disetujui_oleh' => $admin->id,
+        ]);
+        $this->assertDatabaseHas('aset', [
+            'id' => $aset->id,
+            'status' => 'tersedia',
+        ]);
+    }
+
+    public function test_borrowers_cannot_access_another_users_loan(): void
+    {
+        $owner = User::factory()->create(['role' => 'Peminjam']);
+        $otherBorrower = User::factory()->create(['role' => 'Peminjam']);
+        $kategori = KategoriAset::create(['nama' => 'Elektronik']);
+        $aset = Aset::create([
+            'kode_aset' => 'AST-OWNER-01',
+            'nama_aset' => 'Kamera Pemilik',
+            'kategori_aset_id' => $kategori->id,
+            'kondisi' => 'baik',
+            'status' => 'tersedia',
+        ]);
+        $peminjaman = Peminjaman::create([
+            'aset_id' => $aset->id,
+            'peminjam_id' => $owner->id,
+            'tanggal_pinjam' => now()->toDateString(),
+            'tanggal_rencana_kembali' => now()->addDay()->toDateString(),
+            'status' => 'menunggu',
+        ]);
+
+        $this->actingAs($otherBorrower)
+            ->get(route('peminjaman.index'))
+            ->assertOk()
+            ->assertDontSee('Kamera Pemilik');
+
+        $this->get(route('peminjaman.show', $peminjaman))->assertForbidden();
+    }
 }

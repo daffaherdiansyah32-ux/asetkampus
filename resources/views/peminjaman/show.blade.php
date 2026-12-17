@@ -48,7 +48,7 @@
             </tr>
         </table>
 
-        @if($peminjaman->status === 'menunggu')
+        @if($peminjaman->status === 'menunggu' && auth()->user()->isAdmin())
             <form action="{{ route('peminjaman.setujui', $peminjaman->id) }}"
                   method="POST" class="d-inline">
                 @csrf
@@ -65,7 +65,7 @@
 
                 <label class="form-label">Alasan Penolakan</label>
                 <textarea name="catatan_admin" class="form-control mb-2"
-                          required></textarea>
+                          required>{{ old('catatan_admin') }}</textarea>
 
                 <button type="submit" class="btn btn-danger">
                     Tolak Peminjaman
@@ -84,10 +84,20 @@
                 <label class="form-label">Kondisi Aset Saat Dikembalikan</label>
 
                 <select name="kondisi" class="form-select mb-3" required>
-                    <option value="baik">Baik</option>
-                    <option value="rusak">Rusak</option>
-                    <option value="perlu_perawatan">Perlu Perawatan</option>
+                    <option value="baik" @selected(old('kondisi', 'baik') === 'baik')>Baik</option>
+                    <option value="rusak" @selected(old('kondisi') === 'rusak')>Rusak</option>
+                    <option value="perlu_perawatan" @selected(old('kondisi') === 'perlu_perawatan')>Perlu Perawatan</option>
                 </select>
+                @error('kondisi')
+                    <div class="text-danger">{{ $message }}</div>
+                @enderror
+
+                <label for="deskripsi-pengembalian" class="form-label">Catatan Pengembalian</label>
+                <textarea id="deskripsi-pengembalian" name="deskripsi" class="form-control mb-3"
+                          rows="3">{{ old('deskripsi') }}</textarea>
+                @error('deskripsi')
+                    <div class="text-danger">{{ $message }}</div>
+                @enderror
 
                 <button type="submit" class="btn btn-primary">
                     Proses Pengembalian

@@ -37,9 +37,9 @@
             <div class="mb-3">
                 <label class="form-label">Jenis Perawatan</label>
                 <select name="jenis" class="form-select" required>
-                    <option value="pemeriksaan">Pemeriksaan</option>
-                    <option value="perbaikan">Perbaikan</option>
-                    <option value="perubahan_kondisi">Perubahan Kondisi</option>
+                    <option value="pemeriksaan" @selected(old('jenis', 'pemeriksaan') === 'pemeriksaan')>Pemeriksaan</option>
+                    <option value="perbaikan" @selected(old('jenis') === 'perbaikan')>Perbaikan</option>
+                    <option value="perubahan_kondisi" @selected(old('jenis') === 'perubahan_kondisi')>Perubahan Kondisi</option>
                 </select>
                 @error('jenis')
                     <div class="text-danger">{{ $message }}</div>
@@ -49,9 +49,9 @@
             <div class="mb-3">
                 <label class="form-label">Kondisi Setelah Perawatan</label>
                 <select name="kondisi_sesudah" class="form-select" required>
-                    <option value="baik">Baik</option>
-                    <option value="rusak">Rusak</option>
-                    <option value="perlu_perawatan">Perlu Perawatan</option>
+                    <option value="baik" @selected(old('kondisi_sesudah', 'baik') === 'baik')>Baik</option>
+                    <option value="rusak" @selected(old('kondisi_sesudah') === 'rusak')>Rusak</option>
+                    <option value="perlu_perawatan" @selected(old('kondisi_sesudah') === 'perlu_perawatan')>Perlu Perawatan</option>
                 </select>
                 @error('kondisi_sesudah')
                     <div class="text-danger">{{ $message }}</div>
@@ -71,6 +71,9 @@
                 <label class="form-label">Deskripsi</label>
                 <textarea name="deskripsi" class="form-control"
                           rows="3">{{ old('deskripsi') }}</textarea>
+                @error('deskripsi')
+                    <div class="text-danger">{{ $message }}</div>
+                @enderror
             </div>
 
             <div class="mb-3">

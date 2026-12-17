@@ -24,7 +24,7 @@
                     <option value="">-- Pilih Aset --</option>
                     @foreach($aset as $item)
                         <option value="{{ $item->id }}"
-                            @selected(old('aset_id') == $item->id)>
+                            @selected(old('aset_id', request('aset_id')) == $item->id)>
                             {{ $item->kode_aset }} - {{ $item->nama_aset }}
                         </option>
                     @endforeach

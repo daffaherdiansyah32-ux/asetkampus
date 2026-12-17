@@ -32,14 +32,30 @@ class PerawatanController extends Controller
     // Menyimpan perawatan dan perubahan kondisi aset
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'aset_id' => 'required|exists:aset,id',
-            'jenis' => 'required|in:pemeriksaan,perbaikan,perubahan_kondisi',
-            'kondisi_sesudah' => 'required|in:baik,rusak,perlu_perawatan',
-            'tanggal' => 'required|date',
-            'deskripsi' => 'nullable|string',
-            'biaya' => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validate(
+            [
+                'aset_id' => ['required', 'exists:aset,id'],
+                'jenis' => ['required', 'in:pemeriksaan,perbaikan,perubahan_kondisi'],
+                'kondisi_sesudah' => ['required', 'in:baik,rusak,perlu_perawatan'],
+                'tanggal' => ['required', 'date'],
+                'deskripsi' => ['nullable', 'string', 'max:2000'],
+                'biaya' => ['required', 'numeric', 'min:0'],
+            ],
+            [
+                'aset_id.required' => 'Aset wajib dipilih.',
+                'aset_id.exists' => 'Aset yang dipilih tidak ditemukan.',
+                'jenis.required' => 'Jenis perawatan wajib dipilih.',
+                'jenis.in' => 'Jenis perawatan tidak valid.',
+                'kondisi_sesudah.required' => 'Kondisi setelah perawatan wajib dipilih.',
+                'kondisi_sesudah.in' => 'Kondisi setelah perawatan tidak valid.',
+                'tanggal.required' => 'Tanggal perawatan wajib diisi.',
+                'tanggal.date' => 'Tanggal perawatan tidak valid.',
+                'deskripsi.max' => 'Deskripsi maksimal 2000 karakter.',
+                'biaya.required' => 'Biaya perawatan wajib diisi.',
+                'biaya.numeric' => 'Biaya perawatan harus berupa angka.',
+                'biaya.min' => 'Biaya perawatan tidak boleh kurang dari nol.',
+            ]
+        );
 
         $recorded = DB::transaction(function () use ($validated) {
             $aset = Aset::whereKey($validated['aset_id'])
@@ -107,11 +123,21 @@ class PerawatanController extends Controller
     // Memperbarui data perawatan
     public function update(Request $request, Perawatan $perawatan)
     {
-        $validated = $request->validate([
-            'deskripsi' => 'nullable|string',
-            'tanggal' => 'required|date',
-            'biaya' => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validate(
+            [
+                'deskripsi' => ['nullable', 'string', 'max:2000'],
+                'tanggal' => ['required', 'date'],
+                'biaya' => ['required', 'numeric', 'min:0'],
+            ],
+            [
+                'deskripsi.max' => 'Deskripsi maksimal 2000 karakter.',
+                'tanggal.required' => 'Tanggal perawatan wajib diisi.',
+                'tanggal.date' => 'Tanggal perawatan tidak valid.',
+                'biaya.required' => 'Biaya perawatan wajib diisi.',
+                'biaya.numeric' => 'Biaya perawatan harus berupa angka.',
+                'biaya.min' => 'Biaya perawatan tidak boleh kurang dari nol.',
+            ]
+        );
 
         $perawatan->update($validated);
 

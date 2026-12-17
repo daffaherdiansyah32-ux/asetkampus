@@ -54,17 +54,22 @@ Route::resource('aset', AsetController::class)
     ->only(['index', 'show'])
     ->middleware(['auth', 'role:Admin,Peminjam']);
 
-// Menu peminjaman untuk ADMIN dan PEMINJAM
+// Daftar peminjaman dapat dilihat admin serta pemilik pengajuan.
 Route::middleware(['auth', 'role:Admin,Peminjam'])->group(function () {
     Route::get('/peminjaman', [PeminjamanController::class, 'index'])
         ->name('peminjaman.index');
+});
 
+Route::middleware(['auth', 'role:Peminjam'])->group(function () {
     Route::get('/peminjaman/create', [PeminjamanController::class, 'create'])
         ->name('peminjaman.create');
 
     Route::post('/peminjaman', [PeminjamanController::class, 'store'])
         ->name('peminjaman.store');
+});
 
+// Static routes are registered before the dynamic {peminjaman} route.
+Route::middleware(['auth', 'role:Admin,Peminjam'])->group(function () {
     Route::get('/peminjaman/{peminjaman}', [PeminjamanController::class, 'show'])
         ->name('peminjaman.show');
 

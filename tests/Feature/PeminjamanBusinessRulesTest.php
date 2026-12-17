@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Aset;
 use App\Models\KategoriAset;
 use App\Models\Peminjaman;
-use App\Models\Perawatan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -60,6 +59,7 @@ class PeminjamanBusinessRulesTest extends TestCase
         $this->actingAs($peminjam)
             ->post(route('peminjaman.store'), [
                 'aset_id' => $aset->id,
+                'peminjam_id' => $admin->id,
                 'tanggal_pinjam' => now()->toDateString(),
                 'tanggal_rencana_kembali' => now()->addDay()->toDateString(),
             ])
@@ -67,6 +67,7 @@ class PeminjamanBusinessRulesTest extends TestCase
 
         $peminjaman = Peminjaman::firstOrFail();
         $this->assertSame('menunggu', $peminjaman->status);
+        $this->assertSame($peminjam->id, $peminjaman->peminjam_id);
         $this->assertNull($peminjaman->disetujui_oleh);
         $this->assertSame('tersedia', $aset->fresh()->status);
 
@@ -88,6 +89,33 @@ class PeminjamanBusinessRulesTest extends TestCase
             'id' => $aset->id,
             'status' => 'dipinjam',
         ]);
+    }
+
+    public function test_borrowing_rejects_a_start_date_before_today_with_an_indonesian_message(): void
+    {
+        $peminjam = User::factory()->create(['role' => 'Peminjam']);
+        $kategori = KategoriAset::create(['nama' => 'Elektronik']);
+        $aset = Aset::create([
+            'kode_aset' => 'AST-DATE-01',
+            'nama_aset' => 'Laptop',
+            'kategori_aset_id' => $kategori->id,
+            'kondisi' => 'baik',
+            'status' => 'tersedia',
+        ]);
+
+        $this->actingAs($peminjam)
+            ->from(route('peminjaman.create'))
+            ->post(route('peminjaman.store'), [
+                'aset_id' => $aset->id,
+                'tanggal_pinjam' => now()->subDay()->toDateString(),
+                'tanggal_rencana_kembali' => now()->toDateString(),
+            ])
+            ->assertRedirect(route('peminjaman.create'))
+            ->assertSessionHasErrors([
+                'tanggal_pinjam' => 'Tanggal peminjaman tidak boleh sebelum hari ini.',
+            ]);
+
+        $this->assertDatabaseCount('peminjaman', 0);
     }
 
     public function test_asset_condition_changes_from_inventory_are_recorded_as_maintenance(): void
