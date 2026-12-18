@@ -50,7 +50,7 @@ Pengguna baru selalu mendapatkan role `Peminjam`; form registrasi tidak menerima
 - `perawatan`: terkait dengan aset, opsional dengan petugas dan peminjaman; menyimpan kondisi sebelum/sesudah.
 - `personal_access_tokens`: token API Sanctum.
 
-Diagram: [docs/erd.png](docs/erd.png), sumber diagram: [docs/erd_asetkampus.md](docs/erd_asetkampus.md).
+Diagram: [docs/erd.png](docs/erd.png), [DBML untuk dbdiagram.io](docs/asetkampus.dbml), dan [catatan ERD](docs/erd_asetkampus.md).
 
 ## Screenshot aplikasi
 

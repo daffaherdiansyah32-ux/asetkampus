@@ -1,0 +1,134 @@
+Enum user_role {
+  Admin
+  Peminjam
+}
+
+Enum asset_condition {
+  baik
+  rusak
+  perlu_perawatan
+}
+
+Enum asset_status {
+  tersedia
+  dipinjam
+  rusak
+  perawatan
+}
+
+Enum loan_status {
+  menunggu
+  disetujui
+  ditolak
+  dipinjam
+  dikembalikan
+}
+
+Enum maintenance_type {
+  pemeriksaan
+  perbaikan
+  perubahan_kondisi
+}
+
+Table users {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  email varchar(255) [not null, unique]
+  email_verified_at timestamp
+  password varchar(255) [not null]
+  remember_token varchar(100)
+  role user_role [not null, default: 'Peminjam']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table kategori_aset {
+  id bigint [pk, increment]
+  nama varchar(100) [not null, unique]
+  deskripsi text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table lokasi {
+  id bigint [pk, increment]
+  kode_lokasi varchar(30) [not null, unique]
+  nama_lokasi varchar(100) [not null]
+  gedung varchar(100)
+  ruangan varchar(100)
+  keterangan text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table aset {
+  id bigint [pk, increment]
+  kode_aset varchar(50) [not null, unique]
+  nama_aset varchar(150) [not null]
+  kategori_aset_id bigint [not null]
+  lokasi_id bigint
+  merk varchar(100)
+  deskripsi text
+  kondisi asset_condition [not null, default: 'baik']
+  status asset_status [not null, default: 'tersedia']
+  foto_path varchar(255)
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (kategori_aset_id, status)
+    lokasi_id
+  }
+}
+
+Table peminjaman {
+  id bigint [pk, increment]
+  aset_id bigint [not null]
+  peminjam_id bigint [not null]
+  disetujui_oleh bigint
+  tanggal_pinjam date [not null]
+  tanggal_rencana_kembali date [not null]
+  tanggal_dikembalikan date
+  tujuan text
+  status loan_status [not null, default: 'menunggu']
+  catatan_admin text
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (status, tanggal_pinjam)
+    peminjam_id
+    aset_id
+  }
+}
+
+Table perawatan {
+  id bigint [pk, increment]
+  aset_id bigint [not null]
+  user_id bigint
+  peminjaman_id bigint
+  jenis maintenance_type [not null]
+  kondisi_sebelum varchar(50)
+  kondisi_sesudah varchar(50)
+  tanggal date [not null]
+  deskripsi text
+  biaya decimal(12,2) [not null, default: 0]
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (aset_id, tanggal)
+    jenis
+    user_id
+    peminjaman_id
+  }
+}
+
+Ref: kategori_aset.id < aset.kategori_aset_id [delete: restrict]
+Ref: lokasi.id < aset.lokasi_id [delete: set null]
+Ref: aset.id < peminjaman.aset_id [delete: restrict]
+Ref: users.id < peminjaman.peminjam_id [delete: restrict]
+Ref: users.id < peminjaman.disetujui_oleh [delete: set null]
+Ref: aset.id < perawatan.aset_id [delete: restrict]
+Ref: users.id < perawatan.user_id [delete: set null]
+Ref: peminjaman.id < perawatan.peminjaman_id [delete: set null]

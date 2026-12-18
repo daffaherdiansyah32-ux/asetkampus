@@ -2,6 +2,10 @@
 
 Diagram ini mencakup entitas domain inventaris dan peminjaman serta tabel `users` Laravel yang berelasi dengan data domain. Tabel bawaan Laravel lainnya (`cache`, `jobs`, `sessions`, dan `password_reset_tokens`) tidak ditampilkan.
 
+## Sumber dbdiagram.io
+
+File [asetkampus.dbml](asetkampus.dbml) berisi enam tabel dan foreign key sesuai migration aplikasi. Untuk melihat atau mengekspor diagram di dbdiagram.io, buat diagram baru lalu impor/tempel isi file DBML tersebut ke editor DBML. Diagram PNG lokal tersedia di [erd.png](erd.png).
+
 ```mermaid
 erDiagram
     KATEGORI_ASET {
